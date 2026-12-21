@@ -323,6 +323,10 @@ struct PrompterView: View {
             flashControls()
         case .restart:
             restart()
+        case .jumpToEnd:
+            pause()
+            offset = maxOffset
+            flashControls()
         case .toggleControls:
             toggleControls()
         case .exit:
