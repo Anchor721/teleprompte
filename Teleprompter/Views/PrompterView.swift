@@ -1,3 +1,4 @@
+
 import SwiftUI
 import UIKit
 import Combine
@@ -153,8 +154,10 @@ struct PrompterView: View {
                 .foregroundStyle(.white)
                 .multilineTextAlignment(alignment.textAlignment)
                 .lineSpacing(fontSize * 0.28)
-                .frame(maxWidth: .infinity, alignment: alignment.frameAlignment)
-                .padding(.horizontal, 40)
+                // 固定文字宽度并让 Text 按自身内容撑满高度：
+                // 低版本 iOS 上 VStack 的剩余高度可能为 0，文字会被压成一行。
+                .frame(width: max(0, size.width - 80), alignment: alignment.frameAlignment)
+                .fixedSize(horizontal: false, vertical: true)
                 .background(
                     GeometryReader { proxy in
                         Color.clear.preference(key: ContentHeightKey.self, value: proxy.size.height)
@@ -165,6 +168,7 @@ struct PrompterView: View {
                 .frame(height: bottomInset)
         }
         .frame(width: size.width)
+        .fixedSize(horizontal: false, vertical: true)
         .offset(y: -displayedOffset)
         .frame(width: size.width, height: size.height, alignment: .top)
         .clipped()
