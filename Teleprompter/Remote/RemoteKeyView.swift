@@ -1,3 +1,4 @@
+
 import SwiftUI
 import UIKit
 
@@ -56,6 +57,8 @@ final class RemoteKeyViewController: UIViewController {
             command(input: UIKeyCommand.inputPageUp, action: #selector(pageBackward)),
             command(input: UIKeyCommand.inputPageDown, action: #selector(pageForward)),
             command(input: "r", action: #selector(restart)),
+            command(input: UIKeyCommand.inputHome, action: #selector(restart)),
+            command(input: UIKeyCommand.inputEnd, action: #selector(jumpToEnd)),
             command(input: UIKeyCommand.inputEscape, action: #selector(exitPrompter)),
         ]
     }
@@ -75,5 +78,6 @@ final class RemoteKeyViewController: UIViewController {
     @objc private func pageBackward() { onCommand?(.pageBackward) }
     @objc private func pageForward() { onCommand?(.pageForward) }
     @objc private func restart() { onCommand?(.restart) }
+    @objc private func jumpToEnd() { onCommand?(.jumpToEnd) }
     @objc private func exitPrompter() { onCommand?(.exit) }
 }
