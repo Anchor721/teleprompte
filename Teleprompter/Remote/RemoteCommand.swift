@@ -10,6 +10,7 @@ enum RemoteCommand: Equatable {
     case pageBackward
     case pageForward
     case restart
+    case jumpToEnd
     case toggleControls
     case exit
 }
