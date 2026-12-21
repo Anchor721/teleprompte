@@ -8,6 +8,8 @@ final class RemoteController: ObservableObject {
     let commands = PassthroughSubject<RemoteCommand, Never>()
 
     private var observers: [NSObjectProtocol] = []
+    private var stickDirection = 0
+    private var lastStickCommand = Date.distantPast
 
     init() {
         let center = NotificationCenter.default
@@ -49,18 +51,23 @@ final class RemoteController: ObservableObject {
         bindButton(pad.buttonA, to: .togglePlay)
         bindButton(pad.buttonB, to: .toggleControls)
         bindButton(pad.buttonX, to: .restart)
+        bindButton(pad.buttonY, to: .toggleControls)
         bindButton(pad.leftShoulder, to: .pageBackward)
         bindButton(pad.rightShoulder, to: .pageForward)
         bindButton(pad.dpad.up, to: .speedUp)
         bindButton(pad.dpad.down, to: .speedDown)
         bindButton(pad.dpad.left, to: .seekBackward)
         bindButton(pad.dpad.right, to: .seekForward)
+        pad.leftThumbstick.valueChangedHandler = { [weak self] _, x, y in
+            self?.handleThumbstick(x: x, y: y)
+        }
     }
 
     private func bind(gamepad pad: GCGamepad) {
         bindButton(pad.buttonA, to: .togglePlay)
         bindButton(pad.buttonB, to: .toggleControls)
         bindButton(pad.buttonX, to: .restart)
+        bindButton(pad.buttonY, to: .toggleControls)
         bindButton(pad.leftShoulder, to: .pageBackward)
         bindButton(pad.rightShoulder, to: .pageForward)
         bindButton(pad.dpad.up, to: .speedUp)
@@ -83,5 +90,39 @@ final class RemoteController: ObservableObject {
             guard pressed else { return }
             self?.send(command)
         }
+    }
+
+    /// 摇杆当作方向键使用：上下调速，左右前后跳一行，按住时约每 0.2 秒重复一次。
+    private func handleThumbstick(x: Float, y: Float) {
+        let direction: Int
+        if abs(x) > abs(y) {
+            direction = x > 0.6 ? 4 : (x < -0.6 ? 3 : 0)
+        } else {
+            direction = y > 0.6 ? 2 : (y < -0.6 ? 1 : 0)
+        }
+        DispatchQueue.main.async { [weak self] in
+            self?.applyStickDirection(direction)
+        }
+    }
+
+    private func applyStickDirection(_ direction: Int) {
+        if direction == 0 {
+            stickDirection = 0
+            return
+        }
+        let now = Date()
+        if direction == stickDirection, now.timeIntervalSince(lastStickCommand) < 0.2 {
+            return
+        }
+        stickDirection = direction
+        lastStickCommand = now
+        let command: RemoteCommand
+        switch direction {
+        case 1: command = .speedUp
+        case 2: command = .speedDown
+        case 3: command = .seekBackward
+        default: command = .seekForward
+        }
+        commands.send(command)
     }
 }
